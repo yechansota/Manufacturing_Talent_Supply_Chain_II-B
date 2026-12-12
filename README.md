@@ -11,7 +11,7 @@
 ## 1. Motivation
 
 This project began with the manufacturing workforce-ageing case of the 2023 Purdue HR Case Competition and continues the
-earlier repository [*Manufacturing Talent Supply Chain at Risk (2010–2024)*](https://github.com/yechansota/Mfg_Talent_Supply_Chain.2010-2024.).
+earlier repository [*Manufacturing Talent Supply Chain at Risk (2010–2024)*](https://github.com/yechansota/Mfg_Talent_Supply_Chain.2010-2024).
 [II-A](https://github.com/yechansota/Manufacturing_Talent_Supply_Chain_II-A) covers the changing floor job mix,
 ageing and worker flows, and a succession map for every floor job. This repository, II-B, tests in depth the one move
 those results point to, production → equipment maintenance, with a pre-specified design. The frame, estimands and
@@ -649,4 +649,4 @@ tests/                        unit and real-data tests
 - Benjamini, Y., & Hochberg, Y. (1995). *JRSS B*, 57(1), 289–300; Benjamini, Y., & Yekutieli, D. (2001). *The Annals of Statistics*, 29(4), 1165–1188.
 
 ## Author
-**Yechan (Sean) Kim** · [GitHub @yechansota](https://github.com/yechansota) · Series: [*Manufacturing Talent Supply Chain at Risk (2010–2024)*](https://github.com/yechansota/Mfg_Talent_Supply_Chain.2010-2024.) · [II-A](https://github.com/yechansota/Manufacturing_Talent_Supply_Chain_II-A)
+**Yechan (Sean) Kim** · [GitHub @yechansota](https://github.com/yechansota) · Series: [*Manufacturing Talent Supply Chain at Risk (2010–2024)*](https://github.com/yechansota/Mfg_Talent_Supply_Chain.2010-2024) · [II-A](https://github.com/yechansota/Manufacturing_Talent_Supply_Chain_II-A)
