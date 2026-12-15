@@ -1,9 +1,9 @@
 """Observed occupational mix inside NAICS 3363, OEWS May 2021-2025 (deviation log DL-29).
 
 Inputs:  data/raw/oews_history/oesm21in4.zip ... oesm24in4.zip (optional; supplied by the author)
-         data/raw/oews/oesm25in4.zip (the registered May 2025 file)
+         data/raw/oews/oesm25in4.zip (the pre-specified May 2025 file)
 Each file is read directly from its zip (member nat4d_M<year>_dl.xlsx), restricted to NAICS 336300, parsed with the
-registered OEWS rules (non-numeric tokens -> missing, duplicate codes resolved detailed > broad > ...).
+pre-specified OEWS rules (non-numeric tokens -> missing, duplicate codes resolved detailed > broad > ...).
 
 May 2021-2025 share one estimation method (MB3), but OEWS pools three years of survey panels and BLS does not
 encourage time-series use; changes are reported as observed descriptive differences with an approximate z

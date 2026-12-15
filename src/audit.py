@@ -4,7 +4,7 @@ Outputs (outputs/audit/):
   audit_universe.csv   per-domain size of the reference universe and SE coverage
   audit_crosswalk.csv  SOC-6 -> O*NET-SOC resolution for every frame occupation
   audit_frame.csv      coverage / precision / source / date audit per (occupation, code, domain)
-  audit_stop_rule.csv  pre-registered stop rule per domain
+  audit_stop_rule.csv  pre-specified stop rule per domain
   audit_missing_se.csv frame codes x domains that need SE imputation (prereg measurement.missing_se)
   audit_summary.md     human-readable summary for the review log
 
@@ -120,7 +120,7 @@ def run_audit(cfg: dict[str, Any], root: Path = REPO_ROOT) -> dict[str, Any]:
                             **audit_code_domain(sub, level_id, exp_el.get(d, 0))})
     frame_audit = pd.DataFrame(fa_rows)
 
-    # 4) Pre-registered stop rule (primary codes of core roles only)
+    # 4) Pre-specified stop rule (primary codes of core roles only)
     sr_cfg = cfg["decision_rules"]["stop_rule"]
     core_codes = set(crosswalk.loc[(crosswalk["mapping_type"] == "primary")
                                    & crosswalk["role"].isin(CORE_ROLES), "onet_code"])
@@ -187,7 +187,7 @@ def render_summary(cfg, file_meta, universe, sources, crosswalk, frame_audit, st
     years = frame_audit[(frame_audit["mapping_type"] == "primary") & frame_audit["year_min"].notna()]
     meta = file_meta.assign(sha256=file_meta["sha256"].str.slice(0, 16) + "…")
     parts = [
-        f"# Data audit summary\n\nGenerated: {ts}  \nPre-registration: v{cfg['meta']['prereg_version']} "
+        f"# Data audit summary\n\nGenerated: {ts}  \nPre-specified plan: v{cfg['meta']['prereg_version']} "
         f"({cfg['meta']['status']})  \nO*NET release: {cfg['data_versions']['onet']['release']}\n",
         "## 1. Ingested files\n", _md_table(meta),
         "\n## 2. Reference universe\n", _md_table(universe),
@@ -198,7 +198,7 @@ def render_summary(cfg, file_meta, universe, sources, crosswalk, frame_audit, st
         "\n\nMulti-code mappings:\n\n",
         _md_table(crosswalk[crosswalk["aggregation"] != "single"][["soc6", "onet_code", "title", "aggregation"]])
         if (crosswalk["aggregation"] != "single").any() else "None.",
-        "\n## 4. Stop rule (pre-registered)\n", _md_table(stop_rule),
+        "\n## 4. Stop rule (pre-specified)\n", _md_table(stop_rule),
         "\n## 5. Codes needing SE imputation\n",
         _md_table(missing_se) if not missing_se.empty else "None.",
         "\n## 6. Rating collection years (primary mappings)\n",

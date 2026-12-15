@@ -16,7 +16,7 @@ assigned only after a change of employer or duties.
   Origin   Origin composition of the Q2 entrants by t-1 occupation group (DL-43).
   Checks   (i) persistence at t+1, (ii) excluding March 2020-December 2021, (iii) Census industry 3570
            (NAICS 3361-3363), (iv) excluding pairs with allocated occupation or industry. Check (iv) is the README
-           headline and the main estimate is reported beside it as the registered primary (DL-42).
+           headline and the main estimate is reported beside it as the primary definition (DL-42).
   Weights  PWCMPWGT at t. Intervals: household-cluster bootstrap, B = 1,000, seed 20261027 (approximate: the public
            files carry no design variables). Reporting rule: NCHS data presentation standards for proportions
            (n >= 30, at least one event, interval-width rules).
@@ -60,7 +60,7 @@ SEED, B_DEFAULT = 20261027, 1000
 EXCLUDE_WINDOW = (2020 * 12 + 2, 2021 * 12 + 11)          # March 2020 .. December 2021 (month index = 12*y + m - 1)
 ALLOCATED = set(range(30, 44))
 HEADLINE_CHECK = "iv_no_allocation"                       # DL-42
-ROLE = {"main": "registered primary", HEADLINE_CHECK: "headline (DL-42)"}
+ROLE = {"main": "primary definition", HEADLINE_CHECK: "headline (DL-42)"}
 ORIGINS = ["production_mfg", "production_outside_mfg", "other_install_maint_repair", "construction_extraction",
            "transport_material_moving", "architecture_engineering", "other"]       # DL-43, in this order
 
@@ -447,7 +447,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT, draws: int = B_DEFAULT, reb
     if scale is not None:
         md += ["\n## Illustrative NAICS 3363 scale of the same-employer rate (DL-45)\n", fmt(scale.drop(columns="note")),
                "\n" + scale.note.iloc[0] + "\n"]
-    md.append(f"\nHeadline (DL-42): check `{HEADLINE_CHECK}`; the `main` rows are the registered primary.\n")
+    md.append(f"\nHeadline (DL-42): check `{HEADLINE_CHECK}`; the `main` rows are the primary definition.\n")
     (out / "cps_summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return {"q1": q1, "q2": q2, "q3": q3, "q2o": q2o, "diag": diag, "scale": scale, "link_quality": lq,
             "n_records": len(df), "n_pairs": len(pr_all), "n_pairs_mfg": len(pr), "files": names}

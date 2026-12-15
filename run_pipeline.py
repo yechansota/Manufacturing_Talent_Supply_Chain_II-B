@@ -1,7 +1,7 @@
 """
 ================================================================================
  Manufacturing Talent Supply Chain II-B — From the Production Line to Maintenance
- Pre-registered as "From the Line to Maintenance" (config/prereg.yaml, frozen 2026-10-18)
+ Pre-specified as "From the Line to Maintenance" (config/prereg.yaml, frozen 2026-10-18)
  U.S. motor vehicle parts manufacturing, NAICS 3363
 ================================================================================
 
@@ -10,10 +10,10 @@
 
  DATA REQUIRED (all free, no login) — see docs/DATA_DOWNLOAD_GUIDE.md
    data/raw/onet/  knowledge.csv, abilities.csv, essential_skills.csv,
-                   transferable_skills.csv            (O*NET 31.0, CSV; registered)
-   data/raw/oews/  oesm25in4.zip                      (OEWS May 2025, by industry; registered)
+                   transferable_skills.csv            (O*NET 31.0, CSV; pre-specified)
+   data/raw/oews/  oesm25in4.zip                      (OEWS May 2025, by industry; pre-specified)
    data/raw/ep/    occupation.xlsx, education.xlsx,
-                   nem-onet-to-soc-crosswalk.xlsx     (BLS EP 2025–35; registered)
+                   nem-onet-to-soc-crosswalk.xlsx     (BLS EP 2025–35; pre-specified)
    data/raw/onet/  training_and_experience.csv, training_and_experience_categories.csv,
                    job_zones.csv, job_zone_reference.csv   (O*NET 31.0; practice layer, DL-21)
    data/raw/ep/    National_Employment_Matrix_IND_336300.csv  (BLS NEM export; DL-23)
@@ -22,10 +22,10 @@
    data/raw/cps/basic/   jan20pub.zip … sep26pub.zip (CPS basic monthly); data/raw/census_codes/ (DL-37)
 
  Every analysis choice is read from config/prereg.yaml (frozen). Implementation
- readings of the frozen text and all post-hoc / exploratory items are logged in
- outputs/deviation_log.md (DL-1 … DL-48).
+ readings of the frozen text and all post hoc / exploratory items are logged in
+ outputs/deviation_log.md (DL-1 … DL-49).
 
- Usage:   python run_pipeline.py            # full run (registered + review bootstraps, B = 1,000)
+ Usage:   python run_pipeline.py            # full run (pre-specified + review bootstraps, B = 1,000)
           python run_pipeline.py --quick    # every bootstrap with 50 draws (smoke test only; output audit skipped)
 ================================================================================
 """

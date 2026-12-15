@@ -1,6 +1,6 @@
 """Checks on the REAL pinned data (skipped when data/raw is empty, e.g. in a fresh clone).
 
-These lock in the audited facts the pre-registration relies on, so a silent
+These lock in the audited facts the pre-specified plan relies on, so a silent
 change in an input file is caught before any estimand is computed.
 """
 from __future__ import annotations

@@ -9,18 +9,18 @@ and (iii) an H2 conclusion that depends on the functional form of the C-on-D fit
   loto     leave one target out of the family (mixing weights renormalized; the removed target rejoins the reference set)
   h2form   polynomial fits of degree 1-3 and a local 95th percentile among the 50/100/200 reference occupations nearest in D
 
-A fifth check applies the registered false-discovery setting (decision_rules.fdr_q) to the H1 decisions (DL-32):
+A fifth check applies the pre-specified false-discovery setting (decision_rules.fdr_q) to the H1 decisions (DL-32):
   fdr      Benjamini-Hochberg over the bootstrap p-values of the core feeders, p = (#draws with P > 25 + 1) / (B + 1)
            from src.bootstrap; primary family = the 24 core-feeder tests of the two interpretable domains (S, K),
-           with all 36 (S, K, A) and each domain alone as alternatives. A feeder stays close only if the registered
+           with all 36 (S, K, A) and each domain alone as alternatives. A feeder stays close only if the pre-specified
            rule and BH both hold.
 
 z is standardized over the full universe and the family profile is built on the full element set before slicing
-(DL-22), so the full element set reproduces the registered P exactly (asserted).
+(DL-22), so the full element set reproduces the pre-specified P exactly (asserted).
 
 A sixth check adds 49-1011 (first-line supervisors of mechanics, installers and repairers) to the family at its
-3363 employment weight (DL-35): it meets the target rule's size and precision thresholds but is not a registered
-target, and the registration records no reason. Point P of every frame feeder in Skills and Knowledge.
+3363 employment weight (DL-35): it meets the target rule's size and precision thresholds but is not a pre-specified
+target, and the plan records no reason. Point P of every frame feeder in Skills and Knowledge.
 
 Outputs: outputs/robustness/element_splits.csv, leave_one_out.csv, h2_forms.csv, domain_summary.csv, fdr_h1.csv,
          family_plus_49_1011.csv
@@ -55,7 +55,7 @@ def out_dir(root: Path) -> Path:
 
 
 def _setup(a, sp):
-    """z, weights, family profile and reference mask for one domain (registered construction)."""
+    """z, weights, family profile and reference mask for one domain (pre-specified construction)."""
     Z, _, _ = zscore(a.L)
     W = importance_weights(a.I)
     fam = sp.family_index
@@ -135,7 +135,7 @@ def family_plus_supervisors(cfg: dict[str, Any], root: Path = REPO_ROOT, write: 
         sp2 = Spec(["FAMILY_PLUS_49_1011"], [mem], [w], sp.feeder_names, sp.feeder_roles, sp.feeder_members, 0)
         alt = evaluate(a.L, a.I, sp2, m)["P"][0]
         for j, f in enumerate(sp.feeder_names):
-            rows.append({"domain": d, "feeder": f, "role": sp.feeder_roles[j], "P_registered": base[j],
+            rows.append({"domain": d, "feeder": f, "role": sp.feeder_roles[j], "P_prespecified": base[j],
                          "P_with_49_1011": alt[j], "weight_49_1011": w[-1]})
     t = pd.DataFrame(rows)
     if write:
@@ -162,7 +162,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT, write: bool = True) -> dict
         E = Z.shape[1]
         P0 = _p(z_t, w_t, Z[ref], Zf, np.ones(E, bool))
         reg = pp[(pp.target == FAMILY) & (pp.domain == d)].set_index("feeder").loc[names, "P"].to_numpy()
-        assert np.allclose(P0, reg), f"{d}: full element set does not reproduce the registered P"
+        assert np.allclose(P0, reg), f"{d}: full element set does not reproduce the pre-specified P"
         top_full = _top3(names[core], P0[core])
 
         # (a) element split-half
@@ -175,7 +175,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT, write: bool = True) -> dict
             same += _top3(names[core], p1[core]) == top_full and _top3(names[core], p2[core]) == top_full
         PH, rho = np.array(PH), np.array(rho)
         for j, f in enumerate(names):
-            splits.append({"domain": d, "feeder": f, "role": roles[j], "P_registered": P0[j],
+            splits.append({"domain": d, "feeder": f, "role": roles[j], "P_prespecified": P0[j],
                            "share_half_sets_P_le_thr": float((PH[:, j] <= thr).mean()),
                            "P_q05": np.quantile(PH[:, j], .05), "P_q50": np.quantile(PH[:, j], .5),
                            "P_q95": np.quantile(PH[:, j], .95), "n_half_sets": len(PH), "seed": SEED})
@@ -188,7 +188,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT, write: bool = True) -> dict
             loeo.append(p)
             for j, f in enumerate(names):
                 loo.append({"domain": d, "kind": "element", "dropped": a.elements[k], "dropped_name": en.get(a.elements[k], ""),
-                            "feeder": f, "role": roles[j], "P": p[j], "P_registered": P0[j]})
+                            "feeder": f, "role": roles[j], "P": p[j], "P_prespecified": P0[j]})
         loeo = np.array(loeo)
 
         # (c) leave one target out
@@ -201,7 +201,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT, write: bool = True) -> dict
             loto_same.append(_top3(names[core], p[core]) == top_full)
             for j, f in enumerate(names):
                 loo.append({"domain": d, "kind": "target", "dropped": a.codes[mem[t]], "dropped_name": "",
-                            "feeder": f, "role": roles[j], "P": p[j], "P_registered": P0[j]})
+                            "feeder": f, "role": roles[j], "P": p[j], "P_prespecified": P0[j]})
 
         # (d) H2 functional form
         cr, cf = contributions(z_t, w_t, Z[ref]), contributions(z_t, w_t, Zf)
@@ -231,7 +231,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT, write: bool = True) -> dict
                      "loeo_max_P_of_top3": float(loeo[:, t3].max()),
                      "loeo_min_spearman": float(min(spearmanr(r[core], P0[core]).statistic for r in loeo)),
                      "loto_share_same_top3": float(np.mean(loto_same)),
-                     # Abilities: the registered validity check failed, so its H1 results are not interpreted (DL-5)
+                     # Abilities: the pre-specified validity check failed, so its H1 results are not interpreted (DL-5)
                      "h1_interpretable": d != "A", "seed": SEED, "n_splits": N_SPLITS})
     res = {"element_splits": pd.DataFrame(splits), "leave_one_out": pd.DataFrame(loo),
            "h2_forms": pd.DataFrame(h2), "domain_summary": pd.DataFrame(summ)}
@@ -260,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
                "bh_reject_SKA", "bh_reject_domain", "bonferroni_reject_SK", "close_after_fdr",
                "decision_changed_by_fdr"]].round(4).to_string(index=False))
     print("\nFamily with 49-1011 added (DL-35), core feeders")
-    print(sup[sup.role == "feeder_core"].round(1).sort_values(["domain", "P_registered"]).to_string(index=False))
+    print(sup[sup.role == "feeder_core"].round(1).sort_values(["domain", "P_prespecified"]).to_string(index=False))
     return 0
 
 

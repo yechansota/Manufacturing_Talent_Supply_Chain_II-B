@@ -20,7 +20,7 @@ CORE_ROLES = {"target_core", "feeder_core", "negative_control"}
 
 
 def frame_table(cfg: dict[str, Any]) -> pd.DataFrame:
-    """One row per SOC-6 code with its pre-registered role."""
+    """One row per SOC-6 code with its pre-specified role."""
     rows = [{"soc6": soc6, "role": role}
             for key, role in ROLE_KEYS.items()
             for soc6 in cfg["frame"].get(key, [])]

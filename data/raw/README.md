@@ -3,7 +3,7 @@
 Follow `docs/DATA_DOWNLOAD_GUIDE.md`. Never edit files here; re-download instead. Nothing in this folder is committed
 except this README, `MANIFEST.csv` and the `.gitkeep` placeholders.
 
-**Registered inputs** (in the freeze record; `python scripts/freeze.py --verify` checks them):
+**Pre-specified inputs** (in the freeze record; `python scripts/freeze.py --verify` checks them):
 
 | Folder | Expected contents |
 |---|---|
@@ -24,4 +24,4 @@ except this README, `MANIFEST.csv` and the `.gitkeep` placeholders.
 | `census_codes/` | 2018 Census occupation code list; 2017 and 2022 Census industry code lists (with crosswalks) | CPS code groups | DL-40 |
 
 `python scripts/check_downloads.py` regenerates `MANIFEST.csv`;
-`python scripts/freeze.py --verify` compares the registered files with the freeze record.
+`python scripts/freeze.py --verify` compares the pre-specified files with the freeze record.

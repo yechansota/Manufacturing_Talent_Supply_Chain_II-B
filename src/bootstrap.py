@@ -82,7 +82,7 @@ def load_arrays(con: duckdb.DuckDBPyConnection, domain: str, cfg: dict[str, Any]
     else:
         nL = nI = 0
     if seL.isna().any().any() or seI.isna().any().any():
-        raise ValueError(f"domain {domain}: missing SE outside the pre-registered imputation scope")
+        raise ValueError(f"domain {domain}: missing SE outside the pre-specified imputation scope")
     return DomainArrays(domain, L.index.to_numpy(), L.columns.to_numpy(), L.to_numpy(), I.to_numpy(),
                         seL.to_numpy(), seI.to_numpy(), nL + nI)
 
@@ -336,7 +336,7 @@ def render(pairs, h1, grp, neff, meta) -> str:
              f"SE imputed for {int(meta.se_imputed_K_cells[0])} K cells (prereg D2).  \n"
              f"Point-path consistency max deviation: {meta.point_consistency_max_dev[0]:.2e}.  \n"
              f"Centering: {meta.centering[0]}  \nMax Monte Carlo SE of P upper bound: {meta.max_P_hi_mc_se[0]:.2f}\n",
-             "## H2 (registered: point rule; bootstrap share = uncertainty)\n", h2.round(3).to_markdown(index=False),
+             "## H2 (pre-specified: point rule; bootstrap share = uncertainty)\n", h2.round(3).to_markdown(index=False),
              "\n\n## H1: feeder -> family, 97.5th percentile of P (close if <= 25)\n",
              core_h1.round(2).to_markdown(index=False),
              "\n\n## H1-group (DL-8, not blind)\n", grp.round(4).to_markdown(index=False),

@@ -1,4 +1,4 @@
-"""Pure estimator functions (no I/O). Notation follows the pre-registration.
+"""Pure estimator functions (no I/O). Notation follows the pre-specified plan.
 
 For target j, feeder i and element k in one domain:
 

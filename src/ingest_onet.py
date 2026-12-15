@@ -3,7 +3,7 @@
 Validation performed (fails loudly in strict mode):
   * exact column header match against the data dictionary
   * row count, occupation count, element count vs. published values
-  * scale IDs restricted to the pre-registered set (IM, LV)
+  * scale IDs restricted to the pre-specified set (IM, LV)
   * one row per (occupation, element, scale) — no duplicates
 Raw files are never modified; SHA-256 checksums are stored with the metadata.
 
@@ -46,7 +46,7 @@ MISSING_TOKENS = {"", "n/a", "na"}
 
 
 class IngestError(RuntimeError):
-    """Raised when a raw file violates the pre-registered schema."""
+    """Raised when a raw file violates the pre-specified schema."""
 
 
 def sha256(path: Path) -> str:
