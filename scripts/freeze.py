@@ -1,4 +1,4 @@
-"""Freeze the pre-registration, or verify that it is still frozen.
+"""Freeze the pre-specified plan, or verify that it is still frozen.
 
     python scripts/freeze.py            # freeze (only if all pre-analysis checks passed)
     python scripts/freeze.py --verify   # exit 1 if prereg.yaml or any raw file changed

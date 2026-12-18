@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local build products
+data/interim/
+
+# Raw downloads stay local; only the README and the checksum manifest are committed
+data/raw/**
+!data/raw/README.md
+!data/raw/MANIFEST.csv
+!data/raw/**/.gitkeep

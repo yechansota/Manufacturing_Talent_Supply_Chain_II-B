@@ -7,7 +7,7 @@
   abilities  DL-17   Abilities subgroups (cognitive / psychomotor / physical / sensory) + classical MDS map
   vintage    DL-20   drop occupations rated before 2018
 
-Bootstrap variants share everything with src.bootstrap except the error model. The registered
+Bootstrap variants share everything with src.bootstrap except the error model. The pre-specified
 bootstrap is not re-run here; its results are read from outputs/estimates/bootstrap_pairs.csv.
 
 Outputs: outputs/sensitivity/*.csv, sensitivity_summary.md
@@ -188,14 +188,14 @@ def distances(cfg, root) -> pd.DataFrame:
         Zf = np.stack([Z[idx].mean(axis=0) for idx in sp.feeder_members])
         gap_r, gap_f = z_t[None, :] - Zr, z_t[None, :] - Zf
         metrics = {
-            "D (registered)": (total_deficit(contributions(z_t, w_t, Zr), w_t), total_deficit(contributions(z_t, w_t, Zf), w_t)),
+            "D (pre-specified)": (total_deficit(contributions(z_t, w_t, Zr), w_t), total_deficit(contributions(z_t, w_t, Zf), w_t)),
             "weighted Euclidean (non-directional)": (np.sqrt((w_t * gap_r ** 2).sum(1) / w_t.sum()),
                                                      np.sqrt((w_t * gap_f ** 2).sum(1) / w_t.sum())),
         }
         Sinv = np.linalg.inv(LedoitWolf().fit(Zr).covariance_)
         mah = lambda G: np.sqrt(np.einsum("ij,jk,ik->i", G, Sinv, G))
         metrics["Mahalanobis, Ledoit-Wolf (non-directional)"] = (mah(gap_r), mah(gap_f))
-        Dref_f = metrics["D (registered)"][1]
+        Dref_f = metrics["D (pre-specified)"][1]
         for name, (vr, vf) in metrics.items():
             for fi, f in enumerate(sp.feeder_names):
                 rows.append({"domain": d, "metric": name, "feeder": f, "role": sp.feeder_roles[fi],
@@ -207,10 +207,10 @@ def distances(cfg, root) -> pd.DataFrame:
             rows.append({"domain": d, "metric": name, "feeder": "__spearman_vs_D_core__", "role": "summary",
                          "value": float(rho), "percentile": np.nan})
     df = pd.DataFrame(rows)
-    # registered D path must match point_pairs
-    chk = df[(df.metric == "D (registered)") & (df.role != "summary")].merge(
+    # pre-specified D path must match point_pairs
+    chk = df[(df.metric == "D (pre-specified)") & (df.role != "summary")].merge(
         pp[pp.target == FAMILY][["domain", "feeder", "P"]], on=["domain", "feeder"])
-    assert np.allclose(chk.percentile, chk.P), "distance module does not reproduce registered P"
+    assert np.allclose(chk.percentile, chk.P), "distance module does not reproduce pre-specified P"
     df.to_csv(out_dir(root) / "distances.csv", index=False)
     return df
 
@@ -222,7 +222,7 @@ def abilities_groups(cfg, root) -> tuple[pd.DataFrame, pd.DataFrame]:
     fam = sp.family_index
     ref = np.ones(len(a.codes), bool); ref[sp.target_members[fam]] = False
     rows = []
-    # family profile on the full element set first, then sliced, so the 'all' row reproduces the registered path
+    # family profile on the full element set first, then sliced, so the 'all' row reproduces the pre-specified path
     z_full = sp.target_mix[fam] @ Z[sp.target_members[fam]]
     w_full = sp.target_mix[fam] @ W[sp.target_members[fam]]
     Zf_full = np.stack([Z[idx].mean(axis=0) for idx in sp.feeder_members])
@@ -237,7 +237,7 @@ def abilities_groups(cfg, root) -> tuple[pd.DataFrame, pd.DataFrame]:
     df = pd.DataFrame(rows)
     pp = pd.read_csv(repo_path("outputs/estimates/point_pairs.csv", root))
     chk = df[df.group == "all"].merge(pp[(pp.target == FAMILY) & (pp.domain == "A")][["feeder", "P"]], on="feeder")
-    assert np.allclose(chk.P_x, chk.P_y), "abilities 'all' path does not reproduce registered P"
+    assert np.allclose(chk.P_x, chk.P_y), "abilities 'all' path does not reproduce pre-specified P"
     # classical MDS of Abilities z-profiles = PCA of centered z
     Zc = Z - Z.mean(axis=0)
     U, s, _ = np.linalg.svd(Zc, full_matrices=False)
@@ -277,8 +277,8 @@ def vintage(cfg, root, min_year: int = 2018) -> pd.DataFrame:
     df = pd.DataFrame(rows)
     pp = pd.read_csv(repo_path("outputs/estimates/point_pairs.csv", root))
     df = df.merge(pp[pp.target == FAMILY][["domain", "feeder", "P", "h2_resid_pct_linear"]], on=["domain", "feeder"], how="left")
-    if min_year <= 0:   # self-check: no exclusion must reproduce the registered point estimates
-        assert np.allclose(df.P_vintage, df.P), "vintage path does not reproduce registered P"
+    if min_year <= 0:   # self-check: no exclusion must reproduce the pre-specified point estimates
+        assert np.allclose(df.P_vintage, df.P), "vintage path does not reproduce pre-specified P"
         return df
     df.to_csv(out_dir(root) / "vintage.csv", index=False)
     return df
@@ -289,7 +289,7 @@ def summary(cfg, root) -> str:
     od = out_dir(root)
     reg = pd.read_csv(repo_path("outputs/estimates/bootstrap_pairs.csv", root))
     reg = reg[reg.target == FAMILY][["domain", "feeder", "feeder_role", "P_lo", "P_hi", "exceed_linear_share"]]
-    reg = reg.rename(columns={"feeder_role": "role"}).assign(variant="registered (independent, median SE)")
+    reg = reg.rename(columns={"feeder_role": "role"}).assign(variant="pre-specified (independent, median SE)")
     vs = [pd.read_csv(od / f"bootstrap_{v}.csv") for v in ("copula", "comonotone", "mi_se") if (od / f"bootstrap_{v}.csv").exists()]
     allv = pd.concat([reg] + [v[reg.columns] for v in vs], ignore_index=True)
     allv["P_width"] = allv.P_hi - allv.P_lo
@@ -298,9 +298,9 @@ def summary(cfg, root) -> str:
     s = (core.groupby(["variant", "domain"])
          .agg(n_close=("close_rule", "sum"), median_P_width=("P_width", "median"),
               max_exceed_share=("exceed_linear_share", "max")).reset_index())
-    base = core[core.variant.str.startswith("registered")].set_index(["domain", "feeder"]).close_rule
+    base = core[core.variant.str.startswith("pre-specified")].set_index(["domain", "feeder"]).close_rule
     flips = []
-    for v, g in core[~core.variant.str.startswith("registered")].groupby("variant"):
+    for v, g in core[~core.variant.str.startswith("pre-specified")].groupby("variant"):
         gg = g.set_index(["domain", "feeder"]).close_rule
         diff = gg[gg != base.reindex(gg.index)]
         flips += [f"{v}: {d} {f} {'→ close' if c else '→ not close'}" for (d, f), c in diff.items()]
@@ -308,7 +308,7 @@ def summary(cfg, root) -> str:
     s.to_csv(od / "uncertainty_summary.csv", index=False)
     md = ["# Sensitivity analyses (DL-15 – DL-20)\n", "## Uncertainty models — core feeders → family\n",
           s.round(3).to_markdown(index=False),
-          "\n\nH1 decision changes vs registered: " + ("; ".join(flips) if flips else "none") + "\n"]
+          "\n\nH1 decision changes vs pre-specified: " + ("; ".join(flips) if flips else "none") + "\n"]
     for name in ("distances", "abilities_subgroups", "vintage"):
         p = od / f"{name}.csv"
         if p.exists():

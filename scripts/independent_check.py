@@ -67,7 +67,7 @@ for d, fl in files.items():
     print(f"{d}: {len(keep)} occupations, {L.shape[1]} elements, reference {len(ref)}")
 df = pd.DataFrame(rows)
 print(df.round(4).to_string(index=False))
-print(f"\nmax |independent - registered| over D, P, C: {worst:.2e}")
+print(f"\nmax |independent - pre-specified| over D, P, C: {worst:.2e}")
 print("pi:", pi.round(4).to_dict(), "OEWS 3363 total:", total)
 fam_wage = float((pi * emp.loc[TARGETS, "hmed"]).sum())
 print("family median wage approx:", round(fam_wage, 2))

@@ -1,4 +1,4 @@
-"""Configuration helpers: load the pre-registration file and resolve repo paths."""
+"""Configuration helpers: load the pre-specified plan file and resolve repo paths."""
 from __future__ import annotations
 
 from pathlib import Path

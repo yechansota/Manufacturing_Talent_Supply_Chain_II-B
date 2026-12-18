@@ -2,9 +2,8 @@
 
 ## Manufacturing Talent Supply Chain II-B: From the Production Line to Maintenance (NAICS 3363)
 
-Pre-registration: `config/prereg.yaml` v0.3, frozen 2026-10-18T19:11:28Z (`outputs/freeze_record.md`), registered under
-the project name *From the Line to Maintenance*; it covers this repository's production → maintenance KSA analysis.
-Every implementation reading of the frozen text and every post-hoc or exploratory item: `outputs/deviation_log.md`.
+Pre-specified plan: `config/prereg.yaml` v0.3, frozen 2026-10-18T19:11:28Z (`outputs/freeze_record.md`), titled *From the Line to Maintenance*; it covers this repository's production → maintenance KSA analysis.
+Every implementation reading of the frozen text and every post hoc or exploratory item: `outputs/deviation_log.md`.
 The exploratory floor map, the BLS projection layer, the projection track record and the CPS age profile and flows
 moved to the companion repository II-A (*Where Each Floor Job's Successors Come From*) when the project was split
 (DL-36, DL-47); their log entries stay here because this log is never edited.
@@ -42,7 +41,7 @@ moved to the companion repository II-A (*Where Each Floor Job's Successors Come 
 
 ### 1.1 Overview
 ```
-data/raw (8 registered public files + optional inputs: O*NET training files, NEM export, CES export,
+data/raw (8 pre-specified public files + optional inputs: O*NET training files, NEM export, CES export,
           OEWS May 2021–2024, CPS 2020–2026 and Census code lists; SHA-256 of every file in MANIFEST.csv)
    │  scripts/check_downloads.py ── scripts/freeze.py --verify
    ▼
@@ -73,7 +72,7 @@ Neither repository reads the other's code or outputs (DL-36a).
   `point_pairs.csv` by more than 1e-8.
 - The multiverse primary specification must reproduce `point_pairs.csv` exactly.
 - Ingest steps fail on any header, row-count, version-title or crosswalk mismatch (`strict_version_check: true`).
-- Review-stage paths assert that they reproduce the registered P before reporting anything else: the continuous-
+- Review-stage paths assert that they reproduce the pre-specified P before reporting anything else: the continuous-
   distance path, the Abilities `all` subgroup and the vintage path at `min_year = 0`.
 
 ### 1.3 Configuration
@@ -226,12 +225,12 @@ negative control fails in Abilities (H1 not interpreted there).
 | ID | Type | Content |
 |---|---|---|
 | DL-1–6 | clarification | Family reference excludes its five members; H2 unit = feeder → family per domain; linear fit primary + log sensitivity; residual-percentile construction; validity scope per domain; sample SD |
-| DL-7 | post-hoc diagnostic | D-matched local percentile of C (robustness of the H2 fit) |
+| DL-7 | post hoc diagnostic | D-matched local percentile of C (robustness of the H2 fit) |
 | DL-8 | clarification (not blind) | H1-group membership and permutation statistic |
 | DL-9 | exploratory addition | N_eff |
 | DL-10 | clarification | Bootstrap details (SE imputation, truncation, MC error, H2 decision basis) |
 | DL-11 | clarification | Multiverse branch implementation and summary metrics |
-| DL-12 | exploratory addition | Top-10 ranking of all SOC-51 occupations employed in 3363 (outside the registered frame) |
+| DL-12 | exploratory addition | Top-10 ranking of all SOC-51 occupations employed in 3363 (outside the pre-specified frame) |
 | DL-13 | descriptive addition | Pool arithmetic: close pool vs. family employment and illustrative separations |
 | DL-14 | descriptive addition | BLS EP Table 1.12 factors (336300 row, else all-industry row, else none) |
 | DL-15 | sensitivity addition | Correlated measurement error: Gaussian copula (seed 20261004) and ρ = 1 (seed 20261005) |
@@ -241,33 +240,34 @@ negative control fails in Abilities (H1 not interpreted there).
 | DL-19 | sensitivity addition | Random-draw (multiple-imputation style) Knowledge SEs inside the bootstrap (seed 20261006) |
 | DL-20 | sensitivity addition | Drop occupations rated before 2018 (erratum: universe spans 2004–2026) |
 | DL-21 | exploratory addition | O*NET training-time layer (OJ, PT, RW categories; Job Zones) |
-| DL-22 | correction | Output-audit fixes: self-tie tolerance in non-registered modules; withheld employment flagged; Table 1.12 "no entry" labels; no registered value changed |
+| DL-22 | correction | Output-audit fixes: self-tie tolerance in modules outside the pre-specified plan; withheld employment flagged; Table 1.12 "no entry" labels; no pre-specified value changed |
 | DL-23 | descriptive addition (new input) | BLS National Employment Matrix for NAICS 336300: projected change inside the industry |
 | DL-24 | correction (descriptive layer) | Lockout/tagout coding for feeders grounded in O*NET Importance of Repairing / Equipment Maintenance; setters may already be authorized |
 | DL-25 | descriptive and audit additions | Close-pool transfer flow, pathway table, E15 (NEM vs OEWS staffing pattern), E16 (independent recomputation) |
 | DL-26 | descriptive addition (new input) | Observed CES employment for NAICS 3363 (optional file in data/raw/ces; `src/trend.py`) |
-| DL-27 | post-hoc robustness addition | Element split-half, leave one element / target out, H2 functional forms (`src/robustness.py`); first run ad hoc, logged before the module run |
+| DL-27 | post hoc robustness addition | Element split-half, leave one element / target out, H2 functional forms (`src/robustness.py`); first run ad hoc, logged before the module run |
 | DL-28 | descriptive addition | Two-stage reading of NEM 336300 (industry baseline + BLS adjustment); Table 1.12 automation factors counted per occupation; single-repository Figure 6 redrawn (now II-A Figure 3) |
 | DL-29 | descriptive addition (new inputs) | OEWS May 2021–2024 + EP industry workbook: observed mix inside 3363, 2021–2025 (`src/history.py`), industry output (`industry_output`) |
 | DL-30 | exploratory addition (new inputs) | O*NET Software Skills and Task Statements: skill content inside the maintenance family (II-A, `src/skill_shift.py`) |
 | DL-31 | exploratory addition | Succession bench for every floor position with ≥ 1,000 jobs; successor = lower-paid role with the same or lower Job Zone (II-A, `src/floor_map.py`) |
-| DL-32 | registered setting + robustness | Benjamini–Hochberg at the registered `fdr_q` on H1 and the skill-shift tests; 2022 endpoint and premium z for the OEWS changes; floor-map bootstrap and rule variants |
+| DL-32 | pre-specified setting + robustness | Benjamini–Hochberg at the pre-specified `fdr_q` on H1 and the skill-shift tests; 2022 endpoint and premium z for the OEWS changes; floor-map bootstrap and rule variants |
 | DL-33 | descriptive addition | Cross-part link columns in the floor map; README chapter 4 reordered Part 1 → 2 → 3 with bridges |
 | DL-34 | descriptive addition | BLS adjustment by O*NET Job Zone for all 181 NEM 336300 line items; single-repository Figure 12 (now II-A Figure S1) |
-| DL-35 | disclosure + sensitivity; log wording | 49-1011 meets the target thresholds but is not registered (no reason recorded); P with 49-1011 added to the family; reviewer attributions replaced by 'added after the point estimates as a sensitivity analysis' |
+| DL-35 | disclosure + sensitivity; log wording | 49-1011 meets the target thresholds but is not pre-specified (no reason recorded); P with 49-1011 added to the family; reviewer attributions replaced by 'added after the point estimates as a sensitivity analysis' |
 | DL-36 | repository organization | Split into II-A (Parts 1–2) and II-B (Part 3); no repository reads the other's outputs; this log kept complete |
 | DL-37 | exploratory addition (planned) | Observed production → maintenance moves in matched CPS months; plan logged before any CPS file was obtained |
 | DL-38 | descriptive addition (planned) | Track record of BLS projections for NAICS 3363 (industry and 2014–24 occupations); plan logged before the archive files were obtained |
 | DL-39 | correction + scope decision | README 'most adjustments cite automation' replaced by the count (42 of 86 adjusted line items, 49.8% of adjusted jobs); scope note in the log |
 | DL-40 | clarification + one added check | Readings of DL-37 and DL-38 fixed before computing: Q2 read by destination, Census code groups, linking rules, persistence rule, NCHS rule with bootstrap intervals; added check (iv) allocated codes |
 | DL-41 | disclosure after results | The 2014–24 occupation comparison crosses the OEWS 2018 SOC hybrid years and the 2021 MB3 method change; not used to judge BLS occupational projections |
-| DL-42 | post-hoc interpretive change | README CPS headline = estimate without allocated codes (check iv); registered primary beside it; allocation diagnostic written to file |
+| DL-42 | post hoc interpretive change | README CPS headline = estimate without allocated codes (check iv); primary definition beside it; allocation diagnostic written to file |
 | DL-43 | exploratory addition | Origin composition of maintenance entrants in manufacturing (seven t−1 occupation groups); origins 1 + 2 = Q2 |
 | DL-44 | exploratory addition | Age profile (A1), destinations of production workers (A2), maintenance inflow and outflow (A3) for manufacturing; runs in II-A after the split |
-| DL-45 | descriptive addition (post-hoc illustration) | Q1 per 10,000 and annualized; illustrative NAICS 3363 scale of the same-employer rate beside the family's illustrative separations |
+| DL-45 | descriptive addition (post hoc illustration) | Q1 per 10,000 and annualized; illustrative NAICS 3363 scale of the same-employer rate beside the family's illustrative separations |
 | DL-46 | descriptive addition | National employment of the M-code SOCs by NAICS sector (OEWS May 2025) and their manufacturing share, for reading Q1 |
 | DL-47 | repository organization | Split executed: this repository is II-B; figures renumbered 1–8 and S1; audit checks renumbered |
 | DL-48 | audit addition | Two-stage NEM check kept here as E24 (adjustment column of `nem_336300.csv`) |
+| DL-49 | repository organization | One vocabulary: "pre-specified" for the frozen plan, "primary definition" for the CPS all-records estimate, "post hoc"; two output columns renamed; no estimate changes |
 
 The analyses of DL-28 (automation counts), DL-29 (industry output), DL-30, DL-31 – DL-33 (floor map parts), DL-34, DL-38, DL-39(a), DL-41 and DL-44 run in II-A, which carries verbatim copies of those entries; they stay in this log because no entry is removed (DL-36b).
 
@@ -331,7 +331,7 @@ python run_pipeline.py
 
 ## 12. Practice Layer (DL-12 – DL-14, DL-21, DL-23, DL-25, DL-26, DL-28)
 `python -m src.practice` → `outputs/practice/`. Point estimates and descriptive tables; nothing here is a
-registered hypothesis.
+pre-specified hypothesis.
 - **Production ranking** (`production_ranking_3363.csv`, `top10_{S,K,A}.csv`): every SOC-51 detailed occupation
   with OEWS 3363 employment (53) and an O*NET profile (51; 51-4199 and 51-9199 have none). D and P against the family
   with the frozen reference set. `small_or_imprecise` = fewer than 1,000 jobs, employment RSE ≥ 10%, or employment
@@ -369,8 +369,8 @@ registered hypothesis.
   *Copula:* scores correlated within occupation × domain × scale with $R$ = cross-occupation Pearson correlation of
   the ratings (nearest positive-definite repair). *ρ = 1:* one score per occupation × scale. *MI-SE:* missing
   Knowledge SEs redrawn each replicate from incumbent-rated SEs of the same element × scale (S and A have no missing
-  SE, so they differ from the registered run only by Monte Carlo noise; E4). B = 1,000 each.
-- **Distances.** Directional D (registered), importance-weighted standardized Euclidean, Mahalanobis with a
+  SE, so they differ from the pre-specified run only by Monte Carlo noise; E4). B = 1,000 each.
+- **Distances.** Directional D (pre-specified), importance-weighted standardized Euclidean, Mahalanobis with a
   Ledoit–Wolf covariance of z over the 905 reference occupations. Point percentiles; Spearman rank agreement with D.
 - **Abilities subgroups.** D and P recomputed within 1.A.1 – 1.A.4 with z over the full universe; family profile built
   on the full element set and sliced (DL-22). Classical MDS = first two principal coordinates of centered z.
@@ -382,8 +382,8 @@ registered hypothesis.
 in id order. Numbering after the split (DL-47, DL-48); mapping to the single-repository numbers in section 21.
 | ID | Check |
 |---|---|
-| E1 | Registered P: every self-tie exact, no other reference occupation within 1e-9 of a feeder D (384 pairs) |
-| E2 | Feeder → family P identical across five code paths (registered, practice, distances, Abilities `all`, multiverse primary) |
+| E1 | Pre-specified P: every self-tie exact, no other reference occupation within 1e-9 of a feeder D (384 pairs) |
+| E2 | Feeder → family P identical across five code paths (pre-specified, practice, distances, Abilities `all`, multiverse primary) |
 | E3 | Error-model files: B, seed, ranges, feeder set; re-execution identical cell by cell |
 | E4 | MI-SE changes Knowledge only; no H1 decision flips |
 | E5 | Gap matrix sums to D; no negative cells |
@@ -400,22 +400,22 @@ in id order. Numbering after the split (DL-47, DL-48); mapping to the single-rep
 | E16 | `scripts/independent_check.py`: D, P, C for 16 frame occupations × 3 domains, π, family wage and pool re-derived from the raw files without project code |
 | E17 | CES file: series id, not seasonally adjusted, consecutive months, annual averages re-derived, SHA-256 in MANIFEST; 2025 annual average equals the NEM 2025 total within 0.05k |
 | E18 | Robustness: re-execution identical; leave-one-target-out P re-derived through `src.bootstrap.evaluate` (240 values, max difference 1.4e-14); negative control never P ≤ 25 in S/K half-sets |
-| E19 | OEWS history: May 2021 and 2025 employment and mean wages re-read from the raw zips; 2025 equals the registered `oews_3363`; 2021–2024 SHA-256 in MANIFEST |
+| E19 | OEWS history: May 2021 and 2025 employment and mean wages re-read from the raw zips; 2025 equals the pre-specified `oews_3363`; 2021–2024 SHA-256 in MANIFEST |
 | E20 | Multiple comparisons and endpoints (DL-32): bootstrap p-values re-derived from the draw counts; BH re-derived by a step-up search for H1 (24 S/K tests); premium z of 49-9041 over the three close feeders re-derived from the yearly OEWS file for both start years |
-| E21 | 49-1011 sensitivity (DL-35): the registered P column equals the point estimates; Skills P with 49-1011 added re-derived with pandas from the raw O*NET CSVs (tolerance one tie step, 100/904) |
+| E21 | 49-1011 sensitivity (DL-35): the pre-specified P column equals the point estimates; Skills P with 49-1011 added re-derived with pandas from the raw O*NET CSVs (tolerance one tie step, 100/904) |
 | E22 | CPS observed moves (DL-37): all monthly files re-read with a dict-based linker; pairs and unweighted counts for Q1 and Q2 match the module |
 | E23 | CPS additions (DL-42, 43, 45, 46): allocation diagnostic and origin counts re-derived in the same streaming pass; origin shares sum to 100% and origins 1 + 2 equal Q2 in all eight check × employer cells; annualization and scale illustration recomputed; M codes by sector re-read from the OEWS workbook with openpyxl |
 | E24 | Two-stage NEM reading (DL-28, DL-48): baseline = mode; at baseline ⇔ no Table 1.12 row for 336300 or all industries (95 + 86 of 181); adjustments in `nem_336300.csv` re-derived |
 
 **DL-22.** The reference set contains each feeder's own O*NET row, so P counts a self-tie by design. Building the
 family profile from a column-sliced matrix changed D by about 1e-16 and dropped that tie for three Abilities feeders
-(P lower by exactly 1/905). The non-registered modules now build on the full element set and compare with a
-tolerance of 1e-12. E1 shows the registered modules are unaffected.
+(P lower by exactly 1/905). The modules outside the pre-specified plan now build on the full element set and compare with a
+tolerance of 1e-12. E1 shows the pre-specified modules are unaffected.
 
 ## 15. Element and Target Robustness (DL-27)
 `python -m src.robustness` → `outputs/robustness/` (`element_splits.csv`, `leave_one_out.csv`, `h2_forms.csv`,
 `domain_summary.csv`). Point estimates; z over the full universe, family profile built on all elements and then
-sliced (DL-22), so the full element set reproduces the registered P (asserted).
+sliced (DL-22), so the full element set reproduces the pre-specified P (asserted).
 - **Element split-half:** per domain, 500 random splits of the elements into two halves (seed 20261007); P of every
   frame feeder in each of the 1,000 half-sets; share with P ≤ 25 and the 5/50/95% quantiles; median and 5th-percentile
   Spearman correlation of core-feeder P between halves, Spearman–Brown of the median; share of splits in which both
@@ -436,8 +436,8 @@ sliced (DL-22), so the full element set reproduces the registered P (asserted).
 
 ## 16. Observed Mix and the Close-Feeder Pool (DL-29)
 `python -m src.history` → `outputs/history/`. Inputs: `data/raw/oews_history/oesm21in4.zip` … `oesm24in4.zip` and the
-registered `data/raw/oews/oesm25in4.zip`; member `nat4d_M<year>_dl.xlsx` read from the zip; columns upper-cased (the
-2021 file uses lower case); NAICS 336300 only; numeric parsing and duplicate resolution as in the registered ingest.
+pre-specified `data/raw/oews/oesm25in4.zip`; member `nat4d_M<year>_dl.xlsx` read from the zip; columns upper-cased (the
+2021 file uses lower case); NAICS 336300 only; numeric parsing and duplicate resolution as in the pre-specified ingest.
 - `oews_3363_2021_2025.csv`: every detailed occupation (plus 51-2090 and the total) × year: employment, employment RSE,
   hourly and annual means and medians.
 - `maintenance_mix.csv`: per year, the five targets, the Skills close feeders, context occupations, the family and the
@@ -457,12 +457,12 @@ registered `data/raw/oews/oesm25in4.zip`; member `nat4d_M<year>_dl.xlsx` read fr
 | 49-9041 mean-wage premium over 49-9043 / 49-9071 | +13.7% / +18.9% | +8.1% / +4.3% | |
 
 ## 17. Multiple Comparisons and Endpoints (DL-32)
-Applies the registered `decision_rules.fdr_q` (0.05) that no earlier step used, and makes the review checks of
+Applies the pre-specified `decision_rules.fdr_q` (0.05) that no earlier step used, and makes the review checks of
 2026-10-21 reproducible. The skill-shift tests and the floor-map bootstrap and rule variants of DL-32 run in II-A.
 - **H1 (`src/bootstrap.py`, `src/robustness.py`).** `h1_decisions.csv` gains `n_draws_P_above_thr` and
-  $p = (\#\{P^{*} > 25\} + 1)/(B + 1)$; the registered bootstrap is re-run with its seed and every earlier column is
+  $p = (\#\{P^{*} > 25\} + 1)/(B + 1)$; the pre-specified bootstrap is re-run with its seed and every earlier column is
   identical. `fdr_h1(cfg)` → `outputs/robustness/fdr_h1.csv`: Benjamini–Hochberg adjusted p for the 24 core-feeder tests
-  of S and K (primary family), for all 36 with A, and per domain; Bonferroni over the 24; `close_after_fdr` = registered
+  of S and K (primary family), for all 36 with A, and per domain; Bonferroni over the 24; `close_after_fdr` = pre-specified
   rule and BH. Result: the four close decisions (S 51-9161, 51-4081, 51-4041; K 51-2090) have p = 1/1001, adjusted 0.006;
   no decision changes; K 51-9161 has p = 0.041 (adjusted 0.197).
 - **OEWS history (`src/history.py`).** `PERIODS = ((2021, 2025), (2022, 2025))`; `change_rows` adds the 2022 → 2025 block
@@ -480,12 +480,12 @@ Applies the registered `decision_rules.fdr_q` (0.05) that no earlier step used, 
 ## 18. The 49-1011 Sensitivity (DL-35)
 `python -m src.robustness` → `outputs/robustness/family_plus_49_1011.csv`. 49-1011
 meets the target rule's size and precision thresholds (2,700 jobs, RSE 1.5%) but is not in `targets_core`, and the
-registration records no reason. Point P of every frame feeder on Skills and Knowledge against a family with 49-1011.00
+plan records no reason. Point P of every frame feeder on Skills and Knowledge against a family with 49-1011.00
 added at its 3363 employment weight (0.090), the other weights rescaled, and 49-1011.00 removed from the reference set.
 
 | Result | Skills | Knowledge |
 |---|---|---|
-| Three closest core feeders, registered → with 49-1011 | 51-9161 6.0 → 7.4; 51-4081 8.1 → 9.6; 51-4041 9.1 → 11.7 | 51-2090 9.4 → 9.3; 51-9161 16.2 → 16.0; 51-9061 22.5 → 22.1 |
+| Three closest core feeders, pre-specified → with 49-1011 | 51-9161 6.0 → 7.4; 51-4081 8.1 → 9.6; 51-4041 9.1 → 11.7 | 51-2090 9.4 → 9.3; 51-9161 16.2 → 16.0; 51-9061 22.5 → 22.1 |
 | Production supervisors (51-1011, sensitivity occupation) | 11.6 → 9.4 | 15.2 → 14.3 |
 
 ## 19. Observed CPS Moves and the Headline Rule (DL-37, DL-40, DL-42)
@@ -503,11 +503,11 @@ added at its 3363 employment weight (0.090), the other weights rescaled, and 49-
 | Q3 rate ratio, machinists vs other production | 1.75 [0.79, 3.02] | 14 vs 122 |
 
 **Headline rule (DL-42).** Wherever the README states a CPS quantity, the headline is the estimate without allocated
-occupation or industry codes (check iv); the registered primary (all records) is shown beside it. Evidence
+occupation or industry codes (check iv); the primary definition (all records) is shown beside it. Evidence
 (`outputs/cps_moves/allocation_diagnostic.csv`): among pairs in manufacturing at t−1, those with an allocated code change
 occupation in 68.81% of cases against 4.57% without; 166 of the 440 maintenance entrants have an allocated code.
 
-| Quantity (manufacturing) | Headline: no allocated codes | Registered primary | Events / base (headline) |
+| Quantity (manufacturing) | Headline: no allocated codes | Primary definition | Events / base (headline) |
 |---|---|---|---|
 | Q1 production → maintenance, per 10,000 a month | 14.5 [11.8, 17.2] | 18.8 [15.8, 22.0] | 111 / 78,193 |
 | Q1, same employer, per 10,000 a month (annualized) | 4.9 [3.3, 6.6] (0.59%) | 5.2 [3.7, 7.0] (0.62%) | 40 / 78,193 |
@@ -519,7 +519,7 @@ occupation in 68.81% of cases against 4.57% without; 166 of the 440 maintenance 
 **Origin of entrants (DL-43).** `python -m src.cps_moves` → `outputs/cps_moves/q2_origin_composition.csv`. Universe = the
 Q2 destination universe: employed in both months, in M and manufacturing at t, in a non-M code at t−1.
 
-| t−1 occupation | Headline (n = 274) | Registered (n = 440) | Same employer, headline (n = 90) |
+| t−1 occupation | Headline (n = 274) | Primary definition (n = 440) | Same employer, headline (n = 90) |
 |---|---|---|---|
 | Production, manufacturing | 30.1% [24.3, 36.1] | 21.1% | 42.3% [31.0, 54.1] |
 | Production, other industry | 1.5% | 0.9% | 0.5% |
@@ -534,7 +534,7 @@ are not in this universe (see A3).
 
 **Scale illustration (DL-45).** `outputs/cps_moves/scale_illustration.csv`. Annualized same-employer rate 0.59% (headline;
 0.40–0.79%) × OEWS May 2025 NAICS 336300 production employment (SOC 51-0000, 331,270) ≈ 1,950 a year (1,320–2,610);
-registered primary ≈ 2,070. Beside it: illustrative annual separations of the maintenance family ≈ 2,146 (labour-force
+primary definition ≈ 2,070. Beside it: illustrative annual separations of the maintenance family ≈ 2,146 (labour-force
 exits ≈ 981; DL-13). Assumes the NAICS 3363 rate equals the manufacturing-wide rate and a constant monthly rate; not a
 headline and not an estimate of 3363 flows.
 

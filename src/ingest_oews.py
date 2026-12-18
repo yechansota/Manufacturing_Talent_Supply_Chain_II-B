@@ -1,5 +1,5 @@
 """Ingest OEWS May 2025 national industry-specific estimates for NAICS 336300
-and re-validate the analysis frame against the pre-registered selection rules.
+and re-validate the analysis frame against the pre-specified selection rules.
 
 Steps
   1. Read the pinned workbook directly from the zip (the archive is not extracted).
@@ -39,7 +39,7 @@ GROUP_PRIORITY = {"detailed": 0, "broad": 1, "minor": 2, "major": 3, "total": 4}
 
 
 class OewsError(RuntimeError):
-    """Raised when the OEWS file violates the pre-registered expectations."""
+    """Raised when the OEWS file violates the pre-specified expectations."""
 
 
 def read_oews_member(zip_path: Path, member: str) -> pd.DataFrame:

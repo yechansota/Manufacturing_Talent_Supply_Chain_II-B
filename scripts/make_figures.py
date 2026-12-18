@@ -94,7 +94,7 @@ def fig_h2() -> Path:
     fig.subplots_adjust(left=0.09, right=0.97, top=0.84, bottom=0.11)
     ax.scatter(r.D, r.C, s=10, color=MUTED, alpha=0.45, lw=0, label="Other O*NET occupations (reference)")
     xs = np.linspace(r.D.min(), r.D.max(), 50)
-    ax.plot(xs, a + b * xs, color=INK2, lw=2, label="Registered fit  C = a + b·D")
+    ax.plot(xs, a + b * xs, color=INK2, lw=2, label="Pre-specified fit  C = a + b·D")
     ax.scatter(f.D, f.C_top, s=64, color=BLUE, edgecolor=SURF, linewidth=2, zorder=3, label="Production feeders")
     for code, dx, dy in (("51-9161", 0.03, 0.03), ("51-4041", 0.03, -0.045), ("51-4121", 0.03, 0.03), ("51-2090", 0.03, -0.065)):
         row = f[f.feeder == code].iloc[0]
@@ -128,7 +128,7 @@ def fig_mv() -> Path:
     ax.set_ylim(-0.6, 2.7); ax.set_xlim(0, 100); ax.grid(axis="y", visible=False)
     ax.set_xlabel("Median feeder residual percentile (lower = less concentrated than expected)")
     ax.legend(handles=[Line2D([], [], color=BLUE, marker="o", lw=0, ms=6, label="One analysis specification"),
-                       Line2D([], [], color=INK, marker="o", lw=0, ms=9, mfc=SURF, label="Pre-registered primary")],
+                       Line2D([], [], color=INK, marker="o", lw=0, ms=9, mfc=SURF, label="Pre-specified primary")],
               loc="lower right", frameon=False, fontsize=9)
     titles(fig, "The pattern holds in all 96 analysis specifications per domain",
            "Multiverse: standardization × weights × suppression × not-relevant × feeder threshold × family weights")
@@ -151,7 +151,7 @@ def fig_pool() -> Path:
     ax.scatter(other.P, other.emp_3363, s=34, color=MUTED, lw=0, label="Other production occupations")
     ax.scatter(ok[excl].P, ok[excl].emp_3363, s=58, color=INK2, edgecolor=SURF, lw=1.5, zorder=3,
                label="Excluded from feeders by design")
-    ax.scatter(ok[core].P, ok[core].emp_3363, s=58, color=BLUE, edgecolor=SURF, lw=1.5, zorder=3, label="Registered core feeders")
+    ax.scatter(ok[core].P, ok[core].emp_3363, s=58, color=BLUE, edgecolor=SURF, lw=1.5, zorder=3, label="Pre-specified core feeders")
     # label position (x, y) in data coordinates; a thin leader line joins label and point
     pos = {"51-2090": (40, 1.6e5), "51-4031": (45, 4.6e4), "51-1011": (1.0, 4.6e4), "51-9061": (35.5, 1.3e4),
            "51-2031": (21.5, 3.0e4), "51-4121": (70, 2.6e4), "51-4081": (13.5, 1.5e4), "51-4041": (12, 6.0e3),
@@ -254,7 +254,7 @@ def fig_uncertainty() -> Path:
     """F8 — do the H1 upper bounds survive other error models?"""
     u = pd.read_csv(SE / "uncertainty_models.csv")
     u = u[u.role == "feeder_core"]
-    names = {"registered (independent, median SE)": ("Registered: independent errors", BLUE, "o", "-"),
+    names = {"pre-specified (independent, median SE)": ("Pre-specified: independent errors", BLUE, "o", "-"),
              "copula": ("Correlated errors (copula)", INK, "s", "-"),
              "comonotone": ("Fully correlated (ρ = 1)", INK2, "^", (0, (3, 2))),
              "mi_se": ("Imputed SE drawn, not median", MUTED, "D", "-")}
@@ -262,7 +262,7 @@ def fig_uncertainty() -> Path:
     fig.subplots_adjust(left=0.20, right=0.98, top=0.80, bottom=0.17, wspace=0.62)
     for ax, d in zip(axes, ("S", "K")):
         g = u[u.domain == d]
-        order = g[g.variant.str.startswith("registered")].sort_values("P_hi").feeder.tolist()[::-1]
+        order = g[g.variant.str.startswith("pre-specified")].sort_values("P_hi").feeder.tolist()[::-1]
         for k, (v, (lab, col, mk, ls)) in enumerate(names.items()):
             gv = g[g.variant == v].set_index("feeder").loc[order]
             yy = np.arange(len(order)) + (k - 1.5) * 0.18
@@ -312,7 +312,7 @@ def fig_abilities() -> Path:
     ax2.legend(loc="best", frameon=False, fontsize=8)
     ax2.set_title("Classical MDS of Abilities z-profiles (910 occupations)", loc="left", fontsize=10, color=INK)
     titles(fig, "The Abilities control fails on physical abilities, not on cognitive ones",
-           "Supplement (DL-17, exploratory) · subgroup percentiles use z over the full universe · registered A decision unchanged")
+           "Supplement (DL-17, exploratory) · subgroup percentiles use z over the full universe · pre-specified A decision unchanged")
     p = OUT / "figS1_abilities_negative_control.png"; fig.savefig(p, dpi=200); plt.close(fig); return p
 
 
@@ -368,7 +368,7 @@ def fig_cps() -> Path | None:
     a2.set_xlabel("Per 10,000 production workers, per month")
     a2.set_title("How often production workers in manufacturing\nmove into maintenance", fontsize=10, color=INK, loc="left")
     fig.legend(handles=[Line2D([], [], color=BLUE, lw=2, marker="o", ms=7, mec=SURF, label="Without imputed codes, 95% interval (headline)"),
-                        Line2D([], [], ls="", marker="D", ms=6, mfc=SURF, mec=INK2, mew=1.4, label="All records (registered primary)")],
+                        Line2D([], [], ls="", marker="D", ms=6, mfc=SURF, mec=INK2, mew=1.4, label="All records (primary definition)")],
                loc="lower left", bbox_to_anchor=(0.012, 0.0), ncol=2, frameon=False, fontsize=8.5)
     titles(fig, "Production jobs are the largest identified source of new maintenance workers in manufacturing",
            "Current Population Survey, same person in consecutive months, Jan 2020 \u2013 Sep 2026 \u00b7 manufacturing as a whole "

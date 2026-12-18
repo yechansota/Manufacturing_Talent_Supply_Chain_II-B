@@ -3,8 +3,8 @@
 Every input is a free public file; no login is needed. This guide lists each file, where to get it, the exact name and
 folder it must have, and how to check it. Allow about an hour: the 80 CPS monthly zips are about 800 MB in total.
 
-> The pre-registration is **frozen** with the eight registered files of sections 1–3 (`outputs/freeze_record.md`). If a
-> re-downloaded registered file differs from the SHA-256 recorded at the freeze, `python scripts/freeze.py --verify`
+> The pre-specified plan is **frozen** with the eight pre-specified files of sections 1–3 (`outputs/freeze_record.md`). If a
+> re-downloaded pre-specified file differs from the SHA-256 recorded at the freeze, `python scripts/freeze.py --verify`
 > fails and the pipeline stops.
 
 ---
@@ -15,12 +15,12 @@ Put the files in these folders inside the repository. Folder names are lower cas
 
 ```
 data/raw/
-├── onet/          knowledge.csv, abilities.csv, essential_skills.csv, transferable_skills.csv   (registered)
+├── onet/          knowledge.csv, abilities.csv, essential_skills.csv, transferable_skills.csv   (pre-specified)
 │                  training_and_experience.csv, training_and_experience_categories.csv,
 │                  job_zones.csv, job_zone_reference.csv
-├── oews/          oesm25in4.zip                                                                  (registered)
+├── oews/          oesm25in4.zip                                                                  (pre-specified)
 ├── oews_history/  oesm21in4.zip, oesm22in4.zip, oesm23in4.zip, oesm24in4.zip
-├── ep/            occupation.xlsx, education.xlsx, nem-onet-to-soc-crosswalk.xlsx               (registered)
+├── ep/            occupation.xlsx, education.xlsx, nem-onet-to-soc-crosswalk.xlsx               (pre-specified)
 │                  National_Employment_Matrix_IND_336300.csv
 ├── ces/           one BLS export of series CEU3133630001 from 2016
 ├── cps/basic/     jan20pub.zip … sep26pub.zip  (80 files)
@@ -37,14 +37,14 @@ data/raw/
 2. **Do not save a CSV or XLSX after opening it in Excel.** Excel can change codes, dates and encoding. If you saved one
    by mistake, delete it and download it again.
 3. **Leave every `.zip` file zipped.** The code reads the zips directly (OEWS, CPS).
-4. **Do not substitute another release.** The registered files are frozen; the code checks their release and stops on a
+4. **Do not substitute another release.** The pre-specified files are frozen; the code checks their release and stops on a
    mismatch.
 
 ---
 
 ## 1. O*NET 31.0 → `data/raw/onet/`
 
-**Registered (4 files).** Click each link; the file downloads directly.
+**Pre-specified (4 files).** Click each link; the file downloads directly.
 
 | File | Content | Link |
 |---|---|---|
@@ -77,7 +77,7 @@ check the name ends in `.csv`, and save.
 
 ## 2. OEWS, NAICS 336300
 
-**May 2025 → `data/raw/oews/` (registered)**
+**May 2025 → `data/raw/oews/` (pre-specified)**
 
 | File | Link |
 |---|---|
@@ -94,7 +94,7 @@ check the name ends in `.csv`, and save.
 
 These are the "National industry-specific and by ownership" files on https://www.bls.gov/oes/tables.htm. Each zip holds
 every industry; the code keeps NAICS 336300. The history files go in their own folder so they never mix with the
-registered May 2025 file. BLS does not encourage comparing OEWS estimates over time
+pre-specified May 2025 file. BLS does not encourage comparing OEWS estimates over time
 ([OEWS FAQ](https://www.bls.gov/oes/oes_ques.htm)); the README reads the changes as observed differences.
 
 **Check:** `oesm25in4.zip` must contain `oesm25in4/nat4d_M2025_dl.xlsx`; the NAICS 336300 total must be 538,980 jobs
@@ -106,9 +106,9 @@ registered May 2025 file. BLS does not encourage comparing OEWS estimates over t
 
 | File | Where to get it |
 |---|---|
-| `occupation.xlsx` (registered) | https://www.bls.gov/emp/tables.htm → "Occupations" → **All occupational tables in a single file (XLSX)** |
-| `education.xlsx` (registered) | same page → "Education and Training" → **All education tables in a single file (XLSX)** |
-| `nem-onet-to-soc-crosswalk.xlsx` (registered) | https://www.bls.gov/emp/data/occupational-data.htm → **O*NET-SOC to National Employment Matrix/Occupational Outlook Handbook Crosswalk (XLSX)** |
+| `occupation.xlsx` (pre-specified) | https://www.bls.gov/emp/tables.htm → "Occupations" → **All occupational tables in a single file (XLSX)** |
+| `education.xlsx` (pre-specified) | same page → "Education and Training" → **All education tables in a single file (XLSX)** |
+| `nem-onet-to-soc-crosswalk.xlsx` (pre-specified) | https://www.bls.gov/emp/data/occupational-data.htm → **O*NET-SOC to National Employment Matrix/Occupational Outlook Handbook Crosswalk (XLSX)** |
 | `National_Employment_Matrix_IND_336300.csv` (DL-23) | see below |
 
 **National Employment Matrix for NAICS 336300** (projections inside the industry; the step is skipped if the file is
@@ -186,13 +186,13 @@ to the expected SOC codes and that industry 3570 is in manufacturing.
 | Input | Version |
 |---|---|
 | O*NET | release 31.0 |
-| OEWS | May 2021–2025 (national industry-specific); May 2025 registered |
+| OEWS | May 2021–2025 (national industry-specific); May 2025 pre-specified |
 | BLS Employment Projections | 2025–35; crosswalk "As of 08/27/2026" |
 | CES CEU3133630001 | export of 2026-10-19 (2016 onward), as stamped in the BLS file name |
 | CPS basic monthly | January 2020 – September 2026 (80 files) |
 | Census code lists | 2018 occupation; 2017 and 2022 industry |
 
-`outputs/freeze_record.md` records the SHA-256 of the eight registered files; `data/raw/MANIFEST.csv` records the
+`outputs/freeze_record.md` records the SHA-256 of the eight pre-specified files; `data/raw/MANIFEST.csv` records the
 SHA-256 of every file used. Compare yours with them to see whether a file differs.
 
 ## 8. Check the files
@@ -200,8 +200,8 @@ SHA-256 of every file used. Compare yours with them to see whether a file differ
 From the repository root:
 
 ```bash
-python scripts/check_downloads.py      # PASS / MISSING for the registered files; writes data/raw/MANIFEST.csv (SHA-256)
-python scripts/freeze.py --verify      # registered files and prereg.yaml match the freeze record
+python scripts/check_downloads.py      # PASS / MISSING for the pre-specified files; writes data/raw/MANIFEST.csv (SHA-256)
+python scripts/freeze.py --verify      # pre-specified files and prereg.yaml match the freeze record
 ```
 
 ## Common problems

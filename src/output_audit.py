@@ -1,9 +1,9 @@
-"""Output audit (E-checks): every number downstream of the registered estimators is re-derived or cross-checked.
+"""Output audit (E-checks): every number downstream of the pre-specified estimators is re-derived or cross-checked.
 
-  E1  tie structure of P in the registered path (self-ties exact, no near-ties)    -> justifies DL-22
+  E1  tie structure of P in the pre-specified path (self-ties exact, no near-ties)    -> justifies DL-22
   E2  the same feeder -> family P computed by every code path agrees
   E3  bootstrap sensitivity files: shape, ranges, seeds, exact re-execution
-  E4  MI-SE changes Knowledge only; S and A differ from the registered run by Monte Carlo noise only
+  E4  MI-SE changes Knowledge only; S and A differ from the pre-specified run by Monte Carlo noise only
   E5  element-level gap matrix sums to D
   E6  training layer re-derived from the raw O*NET file; category labels behind 'over 1 year'
   E7  production ranking: employment, coverage, missing profiles
@@ -17,12 +17,12 @@
   E15 NEM 2025 staffing pattern agrees with OEWS May 2025 inside 3363; levels differ by a common factor (DL-25c)
   E16 independent re-implementation from the raw files reproduces D, P, C, pi, wages and pool (DL-25d)
   E17 CES series parsed correctly; its 2025 annual average equals the NEM 2025 industry total (DL-26)
-  E18 robustness module (DL-27): exact re-execution; leave-one-target-out P re-derived through the registered evaluator
-  E19 OEWS history (DL-29): May 2021 and 2025 values re-read from the raw zips; 2025 equals the registered ingest;
+  E18 robustness module (DL-27): exact re-execution; leave-one-target-out P re-derived through the pre-specified evaluator
+  E19 OEWS history (DL-29): May 2021 and 2025 values re-read from the raw zips; 2025 equals the pre-specified ingest;
       SHA-256 in MANIFEST
   E20 multiple comparisons and endpoints (DL-32): BH at decision_rules.fdr_q re-derived by a step-up search for H1;
       endpoint z of the wage premium of 49-9041 over the close feeders re-derived from the yearly OEWS file
-  E21 family with 49-1011 added (DL-35): registered P reproduced; Skills P re-derived with pandas arithmetic
+  E21 family with 49-1011 added (DL-35): pre-specified P reproduced; Skills P re-derived with pandas arithmetic
   E22 CPS observed moves (DL-37): every monthly file re-read with a dict-based linker; pairs and unweighted counts for
       Q1 (all production, machinists) and Q2 (destination) compared with the module outputs
   E23 CPS additions (DL-42, 43, 45, 46): allocation diagnostic and origin-composition counts re-derived from the raw
@@ -81,7 +81,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
                 worst_self = max(worst_self, float(np.abs(Dr[is_self] - row.D).max()))
             other = Dr[~is_self]
             worst_near = min(worst_near, float(np.abs(other - row.D).min()))
-    check("E1", "Registered P: self-ties exact, no near-ties (all targets, all domains)",
+    check("E1", "Pre-specified P: self-ties exact, no near-ties (all targets, all domains)",
           "PASS" if worst_self == 0 and worst_near > 1e-9 else "FLAG",
           f"{n_pairs} feeder×target×domain pairs; max |D_self − D_feeder| = {worst_self:.1e}; "
           f"smallest gap to any other reference occupation = {worst_near:.2e}")
@@ -89,10 +89,10 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
     # E2 ------------------------------------------------------------------------------------------
     paths = {}
     rk = pd.read_csv(prc / "production_ranking_3363.csv")
-    rk = rk[rk.has_profile & rk.in_registered_frame].rename(columns={"soc6": "feeder"}).set_index(["domain", "feeder"]).P
+    rk = rk[rk.has_profile & rk.in_prespecified_frame].rename(columns={"soc6": "feeder"}).set_index(["domain", "feeder"]).P
     paths["practice ranking"] = rk
     ds = pd.read_csv(sen / "distances.csv")
-    paths["distances (D path)"] = ds[(ds.metric == "D (registered)") & (ds.role != "summary")].set_index(["domain", "feeder"]).percentile
+    paths["distances (D path)"] = ds[(ds.metric == "D (pre-specified)") & (ds.role != "summary")].set_index(["domain", "feeder"]).percentile
     ab = pd.read_csv(sen / "abilities_subgroups.csv")
     paths["abilities 'all'"] = ab[ab.group == "all"].assign(domain="A").set_index(["domain", "feeder"]).P
     mv = pd.read_csv(repo_path("outputs/multiverse/multiverse_feeders.csv", root))
@@ -149,8 +149,8 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
     check("E4", "MI-SE alters Knowledge only; S/A differences are Monte Carlo noise",
           "PASS" if miss.get("S", 0) == 0 and miss.get("A", 0) == 0 and flips == 0 else "NOTE",
           f"missing SE rows (LV+IM): " + ", ".join(f"{k} {int(v)}" for k, v in miss.items())
-          + f"; S/A max |ΔP_hi| vs registered {float((sa.P_hi - sa.P_hi_reg).abs().max()):.2f} points "
-          f"(different seeds); H1 decision flips vs registered: {flips}")
+          + f"; S/A max |ΔP_hi| vs pre-specified {float((sa.P_hi - sa.P_hi_reg).abs().max()):.2f} points "
+          f"(different seeds); H1 decision flips vs pre-specified: {flips}")
 
     # E5 ------------------------------------------------------------------------------------------
     gm = pd.read_csv(prc / "gap_matrix.csv")
@@ -388,7 +388,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
         es = saved["element_splits"]
         neg0 = bool((es[(es.role == "negative_control") & es.domain.isin(["S", "K"])].share_half_sets_P_le_thr == 0).all())
         ok = same and maxdiff <= 100 / 905 + 1e-9 and (es.n_half_sets == 1000).all() and neg0
-        check("E18", "Robustness module re-executes exactly; leave-one-target-out matches the registered evaluator (DL-27)",
+        check("E18", "Robustness module re-executes exactly; leave-one-target-out matches the pre-specified evaluator (DL-27)",
               "PASS" if ok else "FLAG",
               f"re-execution identical={same}; leave-one-target-out: {n_cmp} feeder×target P compared with "
               f"src.bootstrap.evaluate, max |diff| {maxdiff:.3g} ({n_off} differ by one 1/905 tie step at most); "
@@ -429,8 +429,8 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
         hashes = all(man.get(f"data/raw/oews_history/oesm{y % 100:02d}in4.zip") ==
                      hashlib.sha256(zip_path(y, cfg, root).read_bytes()).hexdigest() for y in (2021, 2022, 2023, 2024))
         ok = ok_vals and same25 and hashes
-        check("E19", "OEWS history re-read from raw zips; 2025 equals the registered ingest (DL-29)", "PASS" if ok else "FLAG",
-              "; ".join(notes) + f"; 2025 = registered oews_3363: {same25}; 2021–2024 SHA-256 in MANIFEST: {hashes}")
+        check("E19", "OEWS history re-read from raw zips; 2025 equals the pre-specified ingest (DL-29)", "PASS" if ok else "FLAG",
+              "; ".join(notes) + f"; 2025 = pre-specified oews_3363: {same25}; 2021–2024 SHA-256 in MANIFEST: {hashes}")
 
     # E20 -----------------------------------------------------------------------------------------
     def step_up(p: np.ndarray, q: float) -> np.ndarray:
@@ -488,7 +488,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
         sup = pd.read_csv(sup_p)
         pp = pd.read_csv(repo_path("outputs/estimates/point_pairs.csv", root))
         reg = pp[pp.target == FAMILY].set_index(["domain", "feeder"]).P
-        base_ok = bool(np.allclose(sup.set_index(["domain", "feeder"]).P_registered, reg.loc[list(zip(sup.domain, sup.feeder))]))
+        base_ok = bool(np.allclose(sup.set_index(["domain", "feeder"]).P_prespecified, reg.loc[list(zip(sup.domain, sup.feeder))]))
         # independent re-derivation for the S domain with pandas arithmetic
         with duckdb.connect(str(repo_path(cfg["paths"]["duckdb"], root)), read_only=True) as con:
             empl = con.execute("SELECT OCC_CODE, TOT_EMP FROM oews_3363").df().set_index("OCC_CODE")["TOT_EMP"]
@@ -511,9 +511,9 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
             maxd = max(maxd, abs(p_ - got))
         close3 = sup[(sup.domain == "S") & (sup.role == "feeder_core")].nsmallest(3, "P_with_49_1011").feeder.tolist()
         ok = base_ok and maxd <= 100 / len(ref) + 1e-9      # at most one tie step (self-tie, DL-22)
-        check("E21", "Family with 49-1011 added: registered P reproduced; Skills P re-derived with pandas (DL-35)",
+        check("E21", "Family with 49-1011 added: pre-specified P reproduced; Skills P re-derived with pandas (DL-35)",
               "PASS" if ok else "FLAG",
-              f"registered P column matches point_pairs={base_ok}; S re-derivation max |diff| {maxd:.3g} (one tie step of "
+              f"pre-specified P column matches point_pairs={base_ok}; S re-derivation max |diff| {maxd:.3g} (one tie step of "
               f"100/{len(ref)} allowed); weight of 49-1011 {sup.weight_49_1011.iloc[0]:.3f}; three closest core feeders on Skills: {close3}")
 
     # E24 -----------------------------------------------------------------------------------------

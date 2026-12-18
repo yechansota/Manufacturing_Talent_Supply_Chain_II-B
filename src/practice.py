@@ -2,7 +2,7 @@
 
   Top 10   Which production occupations employed in NAICS 3363 are closest to the maintenance family?
            Every SOC-51 detailed occupation with OEWS 3363 employment and an O*NET profile, ranked by point D;
-           P against the frozen reference set. Point estimates only — outside the registered frame (DL-12).
+           P against the frozen reference set. Point estimates only — outside the pre-specified frame (DL-12).
   Pool     How large is the close-feeder pool relative to maintenance headcount and replacement need (DL-13)?
   Factors  What does BLS say drives demand (EP Table 1.12): the NAICS 336300 row if present, else the
            all-industry row, else 'no entry' (DL-14).
@@ -68,7 +68,7 @@ def production_ranking(cfg: dict[str, Any], root: Path) -> pd.DataFrame:
     r["ep_change_pct"] = r.soc6.map(sep["emp_change_pct"])
     r["ep_transfer_rate_pct"] = r.soc6.map(sep["transfer_rate_pct"])
     r["ojt_bls"] = r.soc6.map(edu["ojt"])
-    r["in_registered_frame"] = r.soc6.isin(cfg["frame"]["feeders_core"] + cfg["frame"]["sensitivity_occupations"])
+    r["in_prespecified_frame"] = r.soc6.isin(cfg["frame"]["feeders_core"] + cfg["frame"]["sensitivity_occupations"])
     r["emp_withheld"] = r.emp_3363.isna()            # OEWS '**' (withheld) -> not usable as a pool size
     r["small_or_imprecise"] = (r.emp_3363 < 1000) | (r.emp_rse >= 10) | r.emp_withheld
     r["rank"] = r[r.has_profile].groupby("domain")["D"].rank(method="min")
@@ -292,7 +292,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> dict[str, pd.DataFrame]:
     pool.to_csv(out / "pool_arithmetic.csv", index=False)
     fac.to_csv(out / "bls_factors.csv", index=False)
     tr.to_csv(out / "training_time.csv", index=False)
-    cols = ["rank", "soc6", "title", "P", "emp_3363", "emp_rse", "h_median_3363", "ep_change_pct", "in_registered_frame", "small_or_imprecise"]
+    cols = ["rank", "soc6", "title", "P", "emp_3363", "emp_rse", "h_median_3363", "ep_change_pct", "in_prespecified_frame", "small_or_imprecise"]
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     md = [f"# Practice layer (DL-12, DL-13, DL-14, DL-21) — exploratory / descriptive\n\nGenerated: {ts}\n",
           f"Production occupations with 3363 employment: {rank.soc6.nunique()}; with an O*NET profile: "

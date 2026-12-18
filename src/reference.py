@@ -153,7 +153,7 @@ def render(cfg, pairs, top, validity, h2) -> str:
     cols = ["domain", "feeder", "feeder_role", "D", "P", "C_top", "h2_resid_pct_linear", "h2_resid_pct_log"]
     tbl = fam[cols].sort_values(["domain", "P"])
     lines = [f"# Point estimates (primary specification, no bootstrap)\n\nGenerated: {ts}  \n"
-             f"Pre-registration v{cfg['meta']['prereg_version']} ({cfg['meta']['status']}); "
+             f"Pre-specified plan v{cfg['meta']['prereg_version']} ({cfg['meta']['status']}); "
              "implementation clarifications DL-1..DL-6 in outputs/deviation_log.md.\n",
              "## Validity check (negative control vs family target)\n", validity.round(2).to_markdown(index=False),
              "\n\n## H2 headline (core feeders -> family target)\n", h2.round(3).to_markdown(index=False),

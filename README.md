@@ -19,7 +19,8 @@ decision rules were written and frozen by SHA-256 before estimation (`config/pre
 title *From the Line to Maintenance*; `outputs/freeze_record.md`). The freeze date is the author's own record: the plan was
 not posted publicly before estimation, and this repository was first published on 2026-11-01 together with the results,
 so the date cannot be verified from the public history. Throughout this document, "pre-specified" means specified in
-advance by the author, not a time-stamped public preregistration.
+advance by the author, not a time-stamped public preregistration. The file name `config/prereg.yaml` and its
+`prereg_version` key are kept as historical labels: editing the file would change its frozen SHA-256.
 
 ### Why production → equipment maintenance
 
@@ -59,7 +60,7 @@ recomputes every reported number by a separate code path. Data and reproduction 
 | # | Question | Short answer | Section |
 |---|---|---|---|
 | 1 | Which production jobs are closest to maintenance? | Machining and setup jobs: CNC tool operators, multiple machine tool setters and machinists, within the closest 13% of 905 occupations on Skills | 3.1 |
-| 2 | Do production workers actually move into maintenance? What share of new maintenance workers come from production? | Yes. 31.5% (pre-specified primary 22.0%) of those newly entering maintenance jobs in manufacturing were in production the month before, and 42.9% (28.8%) of those who moved within the same employer. Whether proximity predicts moves better is not established | 3.2 |
+| 2 | Do production workers actually move into maintenance? What share of new maintenance workers come from production? | Yes. 31.5% (primary definition 22.0%) of those newly entering maintenance jobs in manufacturing were in production the month before, and 42.9% (28.8%) of those who moved within the same employer. Whether proximity predicts moves better is not established | 3.2 |
 | 3 | Is the close pool large enough, and is it shrinking? | It is about the size of the maintenance family (32,370 vs 27,330 jobs) but shrank 23% in May 2021–2025 | 3.3 |
 | 4 | What exactly is missing? | Installation, repairing, equipment maintenance and troubleshooting lead, but the gap is broad rather than a few modules (pre-specified H2 not supported) | 3.4 |
 | 5 | What does the move take? | Time (40.6% of maintenance incumbents report more than a year of on-the-job training), a change of legal status (OSHA *affected* → *authorized* employee), and pay (a raise at the median, but a shrinking one) | 3.5 |
@@ -77,7 +78,7 @@ Each result is tagged with the kind of evidence behind it. **[Pre-specified]** h
    bootstrap upper bound (8.6, 10.2, 12.7), in **all** 96 specifications and under every error model tested (machinists
    drop out only when every rating error is assumed perfectly correlated). Welders and cutters are the farthest (P = 88.7).
 2. **[Logged before] Production is the largest origin of new maintenance workers** (Figure 2). In linked CPS months
-   (January 2020 – September 2026, manufacturing as a whole), 31.5% (26.0–37.6; pre-specified primary 22.0%) of those newly
+   (January 2020 – September 2026, manufacturing as a whole), 31.5% (26.0–37.6; primary definition 22.0%) of those newly
    entering maintenance jobs in manufacturing were in production the month before. It is the largest of the named origin
    groups, followed by other installation and repair jobs (16.9%). Among those who moved within the same employer the share
    is 42.9% (28.8%). Seen from production, about 14.5 per 10,000 workers move into maintenance each month, of whom 4.9 move
@@ -191,7 +192,7 @@ year). The design and checks were recorded before the data were obtained (DL-37,
 - Intervals: household bootstrap, B = 1,000 (approximate, because the public files carry no design variables). Reporting
   standard: NCHS data presentation standards for proportions (n ≥ 30, at least one event, interval-width rules).
 - **Headline rule [Post hoc, DL-42].** The headline is the estimate without pairs whose occupation or industry code was
-  imputed in either month; the pre-specified primary (all records) is shown beside it. Pairs with an imputed code show a
+  imputed in either month; the primary definition (all records) is shown beside it. Pairs with an imputed code show a
   change of occupation 68.8% of the time, 15 times the rate without (4.6%), and 166 of the 440 maintenance entrants have an
   imputed code (`outputs/cps_moves/allocation_diagnostic.csv`). This decision was made after seeing results and does not
   favour one side (Q2 rises, Q1 and Q3 fall). Imputation arises from non-response, so excluding it is not a neutral choice
@@ -199,7 +200,7 @@ year). The design and checks were recorded before the data were obtained (DL-37,
 
 **Where new maintenance workers come from (DL-43).** Last month's occupation of those newly entering maintenance jobs in
 manufacturing.
-| Last month's occupation | Headline (no imputed codes, n = 274) | Pre-specified primary (n = 440) | Same employer (headline, n = 90) |
+| Last month's occupation | Headline (no imputed codes, n = 274) | Primary definition (n = 440) | Same employer (headline, n = 90) |
 |---|---|---|---|
 | **Production, manufacturing** | **30.1%** (24.3–36.1) | 21.1% | **42.3%** (31.0–54.1) |
 | Production, other industry | 1.5% | 0.9% | 0.5% |
@@ -213,7 +214,7 @@ The two production rows add up (before rounding) to Q2. People entering maintena
 labour force are not in this table's universe (employed in both months).
 
 **Summary.**
-| Measure (manufacturing as a whole) | Headline (no imputed codes) | Pre-specified primary | Events / base (headline) |
+| Measure (manufacturing as a whole) | Headline (no imputed codes) | Primary definition | Events / base (headline) |
 |---|---|---|---|
 | Q2 share of maintenance entrants who were in production the month before | **31.5%** (26.0–37.6) | 22.0% (18.0–26.5) | 88 / 274 |
 | Q2, same employer | **42.9%** (31.6–54.5) | 28.8% (20.8–37.2) | 39 / 90 |
@@ -459,7 +460,7 @@ on cognitive abilities. The failure comes from shared physical demands.
 | **H1** proximity | bootstrap 97.5th percentile of P ≤ 25 | **S:** CNC 8.6, multiple machine setters 10.2, machinists 12.7 · **K:** team assemblers 18.5 (CNC 25.7, just outside) · all four hold at BH q = 0.05 |
 | **H1-group** (defined after seeing the feeder estimates — not blind) | mean P of machining + welding < assembly; exact permutation, 120 | **Not supported.** S: −5.4, p = 0.375 · K: +12.0, p = 0.717 |
 | **H2** concentration (primary) | 3 or more of 12 above the reference residual 95th percentile | **Not supported.** 0 / 0 / 1 (S / K / A); 0 of 96 specifications in every domain |
-| *Observed moves (logged before, not pre-specified)* | *machinists' rate ratio > 1 (logged in DL-37 before the data)* | *right direction, interval includes 1 (headline 1.48, 0.48–2.92; pre-specified primary 1.75, 0.79–3.02) — not established* |
+| *Observed moves (logged before, not pre-specified)* | *machinists' rate ratio > 1 (logged in DL-37 before the data)* | *right direction, interval includes 1 (headline 1.48, 0.48–2.92; primary definition 1.75, 0.79–3.02) — not established* |
 
 ---
 
@@ -520,9 +521,9 @@ all four checkable vintages (II-A 3.1). Read it as a direction, not a level.
   employment. Equal weights are in the multiverse.
 - **Training time and cost.** O*NET categories are not feeder-specific transition times, and no public cost data exist.
 - **Pay and selection.** Median wage gaps cannot say why people do or do not move (Roy-type self-selection).
-- **Accumulated analysis choices.** Implementation readings and additions after the freeze make up 48 log entries (DL-1 …
-  DL-48). Each is recorded with its timing relative to the run, and every results table separates [Pre-specified],
-  [Logged before] and [Post hoc]. Post-hoc items (H1-group, the CPS headline rule, the 3363 scale illustration) are not used
+- **Accumulated analysis choices.** Implementation readings and additions after the freeze make up 49 log entries (DL-1 …
+  DL-49). Each is recorded with its timing relative to the run, and every results table separates [Pre-specified],
+  [Logged before] and [Post hoc]. Post hoc items (H1-group, the CPS headline rule, the 3363 scale illustration) are not used
   as confirmatory evidence.
 
 ### 4.3 What was not covered, and what was tried but not used
@@ -601,7 +602,7 @@ $$D_{f} \;=\; \frac{\sum_{k} w_{k}\,\max\!\left(0,\; z_{\text{family},k} - z_{f,
 **Uncertainty and robustness.** Parametric bootstrap with the published O*NET standard errors (B = 1,000), three further
 error models, a 96-specification multiverse per domain, a pre-specified negative control, continuous-distance and
 rating-vintage checks, and the pre-specified FDR (Benjamini–Hochberg, q = 0.05). Every implementation reading of the frozen
-plan and every later addition is recorded in `outputs/deviation_log.md` (DL-1 … DL-48) with its timing relative to the run.
+plan and every later addition is recorded in `outputs/deviation_log.md` (DL-1 … DL-49) with its timing relative to the run.
 
 **Reproduction.**
 ```bash

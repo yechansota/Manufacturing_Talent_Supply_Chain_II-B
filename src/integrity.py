@@ -135,7 +135,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
     pi = pi / pi.sum()
     check("C", "C2", "Family target weights are concentrated",
           "NOTE", "π: " + ", ".join(f"{c} {v:.1%}" for c, v in pi.items())
-          + f". 49-9041 + 49-9071 = {pi[['49-9041', '49-9071']].sum():.1%}; equal weights are the registered sensitivity.")
+          + f". 49-9041 + 49-9071 = {pi[['49-9041', '49-9071']].sum():.1%}; equal weights are the pre-specified sensitivity.")
 
     fe = emp.reindex(cfg["frame"]["feeders_core"])
     check("C", "C3", "Feeder employment dominated by a proxy-mapped code",
@@ -159,7 +159,7 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
 
     vc = pd.read_csv(est / "validity_check.csv")
     fails = vc[vc.decision.str.startswith("FAIL")]
-    check("C", "C6", "Pre-registered negative control",
+    check("C", "C6", "Pre-specified negative control",
           "FLAG" if len(fails) else "PASS",
           "; ".join(f"{r_.domain}: P={r_.P:.1f} ({'FAIL' if r_.decision.startswith('FAIL') else 'PASS'})"
                     for r_ in vc.itertuples())
@@ -192,10 +192,10 @@ def run(cfg: dict[str, Any], root: Path = REPO_ROOT) -> pd.DataFrame:
     loc = pd.DataFrame(loc_rows)
     loc.to_csv(repo_path("outputs/review", root) / "h2_local_diagnostic.csv", index=False)
     summ = loc.groupby("domain")["local_C_pct"].agg(["median", lambda s: int((s < 10).sum())])
-    check("D", "D2", "POST-HOC (DL-7): D-matched local percentile of feeder concentration",
+    check("D", "D2", "POST HOC (DL-7): D-matched local percentile of feeder concentration",
           "NOTE", "median local percentile / feeders below 10th pct (of 12): "
           + ", ".join(f"{d} {m:.1f} / {c}" for d, (m, c) in summ.iterrows())
-          + ". Exploratory; does not replace the registered test.")
+          + ". Exploratory; does not replace the pre-specified test.")
 
     out = pd.DataFrame(CHECKS)
     out_dir = repo_path("outputs/review", root)

@@ -68,7 +68,7 @@ CROSSWALK_RENAME = {
 
 
 class EpError(RuntimeError):
-    """Raised when an EP workbook violates the pre-registered expectations."""
+    """Raised when an EP workbook violates the pre-specified expectations."""
 
 
 def _norm(s: Any) -> str:
